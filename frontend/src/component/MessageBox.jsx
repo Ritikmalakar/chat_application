@@ -23,12 +23,14 @@ function MessageBox() {
   const [backendImage, setBackendImage] = useState(null)
 
   const image = useRef()
+
+  // Receive Message
   useEffect(() => {
 
     if (!socket) return
 
     const handleNewMessage = (mes) => {
-      dispatch(setMessages([...messages, mes]))
+      dispatch(setMessages(prev => [...prev, mes]))
     }
 
     socket.on("newMessage", handleNewMessage)
@@ -37,7 +39,9 @@ function MessageBox() {
       socket.off("newMessage", handleNewMessage)
     }
 
-  }, [socket, messages, dispatch])
+  }, [socket, dispatch])
+
+  // Send Message
   const handleSendMessage = async () => {
     try {
 
@@ -93,14 +97,15 @@ function MessageBox() {
   }
 
   return (
-    <div className="w-full h-screen bg-gray-950 text-white flex flex-col">
+
+    <div className="w-full h-screen bg-gray-950 text-white flex flex-col overflow-hidden">
 
       {selectedUser ? (
 
         <>
 
           {/* Header */}
-          <div className="flex items-center gap-3 p-4 bg-gray-900 border-b border-gray-800">
+          <div className="flex items-center gap-3 p-3 sm:p-4 bg-gray-900 border-b border-gray-800 shrink-0">
 
             <button
               onClick={() => dispatch(setSelectedUser(null))}
@@ -112,17 +117,17 @@ function MessageBox() {
             <img
               src={selectedUser.image || "https://cdn-icons-png.flaticon.com/512/149/149071.png"}
               alt="Profile"
-              className="w-12 h-12 rounded-full object-cover border-2 border-blue-400"
+              className="w-10 h-10 sm:w-12 sm:h-12 rounded-full object-cover border-2 border-blue-400"
             />
 
-            <h1 className="text-lg font-semibold">
+            <h1 className="text-base sm:text-lg font-semibold">
               {selectedUser.name}
             </h1>
 
           </div>
 
           {/* Message Area */}
-          <div className="flex-1 overflow-y-auto p-4">
+          <div className="flex-1 overflow-y-auto p-3 sm:p-4 min-h-0">
 
             {messages?.map((mes) => {
 
@@ -149,16 +154,17 @@ function MessageBox() {
           </div>
 
           {/* Bottom Input */}
-          <div className="p-4 bg-gray-900 border-t border-gray-800">
+          <div className="p-2 sm:p-4 bg-gray-900 border-t border-gray-800 shrink-0">
 
             {/* Image Preview */}
             {frontendImage && (
+
               <div className="mb-3 relative w-fit">
 
                 <img
                   src={frontendImage}
                   alt="Preview"
-                  className="w-24 h-24 object-cover rounded-lg"
+                  className="w-20 h-20 sm:w-24 sm:h-24 object-cover rounded-lg"
                 />
 
                 <button
@@ -174,19 +180,21 @@ function MessageBox() {
                 </button>
 
               </div>
+
             )}
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3 w-full">
 
               {/* Emoji */}
-              <div className="relative">
+              <div className="relative shrink-0">
 
                 <FaSmile
                   onClick={() => setEmoji(prev => !prev)}
-                  className="text-yellow-400 text-2xl cursor-pointer"
+                  className="text-yellow-400 text-xl sm:text-2xl cursor-pointer"
                 />
 
                 {emoji && (
+
                   <div className="absolute bottom-10 left-0 z-50">
 
                     <EmojiPicker
@@ -197,6 +205,7 @@ function MessageBox() {
                     />
 
                   </div>
+
                 )}
 
               </div>
@@ -204,7 +213,7 @@ function MessageBox() {
               {/* Message Input */}
               <input
                 type="text"
-                placeholder="Enter message..."
+                placeholder="Message..."
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 onKeyDown={(e) => {
@@ -212,13 +221,13 @@ function MessageBox() {
                     handleSendMessage()
                   }
                 }}
-                className="flex-1 bg-gray-800 text-white p-3 rounded-full outline-none"
+                className="flex-1 min-w-0 w-full bg-gray-800 text-white p-3 rounded-full outline-none text-sm sm:text-base"
               />
 
               {/* Image Upload */}
               <label
                 onClick={() => image.current.click()}
-                className="text-blue-400 text-2xl cursor-pointer hover:text-blue-500"
+                className="text-blue-400 text-xl sm:text-2xl cursor-pointer shrink-0"
               >
                 <FaImage />
               </label>
@@ -232,10 +241,12 @@ function MessageBox() {
               />
 
               {/* Send Button */}
-              <FaPaperPlane
-                className="text-blue-500 text-2xl cursor-pointer hover:text-blue-400"
+              <button
                 onClick={handleSendMessage}
-              />
+                className="shrink-0 flex items-center justify-center bg-blue-500 hover:bg-blue-600 text-white w-10 h-10 rounded-full"
+              >
+                <FaPaperPlane size={16} />
+              </button>
 
             </div>
 
@@ -252,6 +263,7 @@ function MessageBox() {
       )}
 
     </div>
+
   )
 }
 
