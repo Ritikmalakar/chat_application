@@ -12,7 +12,7 @@ import { useEffect } from "react"
 import { io } from 'socket.io-client'
 import { setOnlineUser, setSocket } from "./redux/userSlice"
 
-export const serverUrl = "http://localhost:1111"
+export const serverUrl = https://chat-application-1-kf2w.onrender.com
 
 function App() {
 
